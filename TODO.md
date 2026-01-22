@@ -1,0 +1,2 @@
+- Do a quick check for the url to make sure its a valid instagram reel url
+- Learn about CORS

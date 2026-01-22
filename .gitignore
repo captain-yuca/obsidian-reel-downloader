@@ -7,10 +7,14 @@
 
 # npm
 node_modules
+CLAUDE.md
+downloads
 
 # Don't include the compiled main.js file in the repo.
 # They should be uploaded to GitHub releases instead.
 main.js
+tester.js
+tester.cjs
 
 # Exclude sourcemaps
 *.map
