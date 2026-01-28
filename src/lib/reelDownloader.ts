@@ -1,7 +1,4 @@
-import * as fs from 'fs';
-import * as path from 'path';
 import * as https from 'https';
-import { Vault } from 'obsidian';
 import InstagramReel from './instagramreel';
 
 /**

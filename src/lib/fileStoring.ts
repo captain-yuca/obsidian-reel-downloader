@@ -12,12 +12,9 @@ export default  class ObsidianReelStorage{
             this.vault=vault;
         }
 
-
-    public async storeBufferAsReel(reelBuffer:InstagramReel, location:string): Promise<string>{
-
-        
+    
+    public generatePath(fileName:string, location:string): string{
         // Generate unique filename to avoid overwriting
-        let fileName = reelBuffer.fileName;
         let filePath = path.join(location, fileName);
         let counter = 1;
 
@@ -30,10 +27,16 @@ export default  class ObsidianReelStorage{
             counter++;
         }
 
-        console.log(filePath)
-
-        await this.vault.createBinary(filePath, reelBuffer.buffer);
-
         return filePath;
+
+    }
+
+    public doesReelExist(filePath:string): boolean{
+        return this.vault.getFileByPath(filePath)!==null;
+    }
+
+
+    public async storeBufferAsReel(reelBuffer:ArrayBuffer, filePath:string): Promise<void>{
+        await this.vault.createBinary(filePath, reelBuffer);
     }
 }

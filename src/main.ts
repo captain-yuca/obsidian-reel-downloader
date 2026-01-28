@@ -5,6 +5,12 @@ import ObsidianReelStorage from 'lib/fileStoring';
 
 // Remember to rename these classes and interfaces!
 
+function generateHTMLforReel(reelPath:string, width:number): string{
+	const html = `<video src="${reelPath}" width="${width}" controls ></video>`;
+	return html;
+}
+
+
 export default class ReelDownloaderPlugin extends Plugin {
 	settings: ReelDownloaderPluginSettings;
 
@@ -26,8 +32,16 @@ export default class ReelDownloaderPlugin extends Plugin {
 					this.app.vault.createFolder(folderName);
 				}
 				let reel = await downloader.downloadReel(line);
-				let path = await storer.storeBufferAsReel(reel,folderName);
-				// editor.replaceSelection(filepath);
+
+				let reelPath = storer.generatePath(reel.fileName, folderName);
+				if(storer.doesReelExist(reelPath)){
+					new Notice(`Reel already exists in "${folderName}", will not download again.`, 3000);
+				} 
+				else{
+					await storer.storeBufferAsReel(reel.buffer,reelPath);
+				}
+				let reelHtml = generateHTMLforReel(reelPath, 200)
+				editor.replaceSelection(reelHtml);
 			}
 		});
 	}
