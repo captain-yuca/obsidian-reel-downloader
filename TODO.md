@@ -2,3 +2,4 @@
 - Learn about CORS
 - Check if the file has already been downloaded
 - Create Unit tests
+- Differences between reel and reels

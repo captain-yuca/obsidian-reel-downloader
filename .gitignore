@@ -22,5 +22,8 @@ tester.cjs
 # obsidian
 data.json
 
+# local stuff
+deploy-to-production-vault.sh
+
 # Exclude macOS Finder (System Explorer) View States
 .DS_Store

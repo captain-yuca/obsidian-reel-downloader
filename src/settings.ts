@@ -1,15 +1,15 @@
 import {App, PluginSettingTab, Setting} from "obsidian";
 import ReelDownloaderPlugin from "./main";
 
-export interface MyPluginSettings {
-	mySetting: string;
+export interface ReelDownloaderSettings {
+	reelDownloadFolderPath: string;
 }
 
-export const DEFAULT_SETTINGS: MyPluginSettings = {
-	mySetting: 'default'
+export const DEFAULT_SETTINGS: ReelDownloaderSettings = {
+	reelDownloadFolderPath: "downloaded-reels"
 }
 
-export class SampleSettingTab extends PluginSettingTab {
+export class ReelDownloaderSettingTab extends PluginSettingTab {
 	plugin: ReelDownloaderPlugin;
 
 	constructor(app: App, plugin: ReelDownloaderPlugin) {
@@ -23,13 +23,13 @@ export class SampleSettingTab extends PluginSettingTab {
 		containerEl.empty();
 
 		new Setting(containerEl)
-			.setName('Settings #1')
-			.setDesc('It\'s a secret')
+			.setName('Reels Download Folder')
+			.setDesc('The folder path in which the reels will be stored.')
 			.addText(text => text
-				.setPlaceholder('Enter your secret')
-				.setValue(this.plugin.settings.mySetting)
+				.setPlaceholder('Enter your folder path')
+				.setValue(this.plugin.settings.reelDownloadFolderPath)
 				.onChange(async (value) => {
-					this.plugin.settings.mySetting = value;
+					this.plugin.settings.reelDownloadFolderPath = value;
 					await this.plugin.saveSettings();
 				}));
 	}

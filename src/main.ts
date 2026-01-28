@@ -1,7 +1,8 @@
 import {App, Editor, MarkdownView, Modal, Notice, Plugin} from 'obsidian';
-import {DEFAULT_SETTINGS, MyPluginSettings as ReelDownloaderPluginSettings, SampleSettingTab} from "./settings";
-import ReelDownloader from 'lib/reelDownloader';
-import ObsidianReelStorage from 'lib/fileStoring';
+import {DEFAULT_SETTINGS, ReelDownloaderSettings as ReelDownloaderPluginSettings, ReelDownloaderSettingTab} from "./settings";
+import ReelDownloader from 'lib/ReelDownloader';
+import ObsidianReelStorage from 'lib/ObsidianReelStorage';
+import { getErrorMessage } from 'utils';
 
 // Remember to rename these classes and interfaces!
 
@@ -22,28 +23,36 @@ export default class ReelDownloaderPlugin extends Plugin {
 			name: 'Download reel and replace',
 			editorCallback: async (editor: Editor, view: MarkdownView) => {
 
-				let folderName = "./downloads";
+				let downloadFolderPath = this.settings.reelDownloadFolderPath;
 				let line = editor.getSelection();
 				let downloader = new ReelDownloader();
-				let storer = new ObsidianReelStorage(this.app.vault)
+				let storage = new ObsidianReelStorage(this.app.vault)
 
-				const folder = this.app.vault.getFolderByPath(folderName);
-				if (!folder) {
-					this.app.vault.createFolder(folderName);
-				}
-				let reel = await downloader.downloadReel(line);
+				try{
+					let downloadFolder = await storage.createFolderIfNotExist(downloadFolderPath);
 
-				let reelPath = storer.generatePath(reel.fileName, folderName);
-				if(storer.doesReelExist(reelPath)){
-					new Notice(`Reel already exists in "${folderName}", will not download again.`, 3000);
-				} 
-				else{
-					await storer.storeBufferAsReel(reel.buffer,reelPath);
+					let reel = await downloader.downloadReel(line);
+
+					let reelPath = storage.generatePath(reel.fileName, downloadFolder.path);
+					if(storage.doesReelExist(reelPath)){
+						new Notice(`Reel already exists in "${downloadFolder.path}", will not download again.`, 3000);
+					} 
+					else{
+						await storage.storeBufferAsReel(reel.buffer,reelPath);
+					}
+					let reelHtml = generateHTMLforReel(reelPath, 200)
+					editor.replaceSelection(reelHtml);
+				} catch(err){
+					let errorMessage = getErrorMessage(err);
+					new Notice(`ERROR: ${errorMessage}`, 5000);
+					
 				}
-				let reelHtml = generateHTMLforReel(reelPath, 200)
-				editor.replaceSelection(reelHtml);
+				
+
+
 			}
 		});
+		this.addSettingTab(new ReelDownloaderSettingTab(this.app, this));
 	}
 
 	onunload() {

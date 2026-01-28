@@ -1,5 +1,5 @@
 import * as https from 'https';
-import InstagramReel from './instagramreel';
+import InstagramReel from '../models/InstagramReel';
 
 /**
  * Media information returned from Instagram

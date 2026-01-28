@@ -1,8 +1,5 @@
-import * as fs from 'fs';
 import * as path from 'path';
-import * as https from 'https';
-import { Vault } from 'obsidian';
-import InstagramReel from './instagramreel';
+import { TFolder, Vault } from 'obsidian';
 
 
 export default  class ObsidianReelStorage{
@@ -16,23 +13,20 @@ export default  class ObsidianReelStorage{
     public generatePath(fileName:string, location:string): string{
         // Generate unique filename to avoid overwriting
         let filePath = path.join(location, fileName);
-        let counter = 1;
-
-        const ext = path.extname(fileName);
-        const name = path.basename(fileName, ext);
-
-        while (fs.existsSync(filePath)) {
-            fileName = `${name}_${counter}${ext}`;
-            filePath = path.join(location, fileName);
-            counter++;
-        }
-
         return filePath;
 
     }
 
     public doesReelExist(filePath:string): boolean{
         return this.vault.getFileByPath(filePath)!==null;
+    }
+
+    public async createFolderIfNotExist(folderPath:string):Promise<TFolder>{
+        let downloadFolder = this.vault.getFolderByPath(folderPath);
+            if (downloadFolder === null) {
+                downloadFolder = await this.vault.createFolder(folderPath);
+            }
+        return downloadFolder;
     }
 
 
